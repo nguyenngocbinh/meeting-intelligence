@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     tinyasr_threads: int = 4
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3.5:4b"
+    ollama_timeout_seconds: int = 180
     teams_integration_enabled: bool = False
     teams_tenant_id: str = ""
     teams_client_id: str = ""
