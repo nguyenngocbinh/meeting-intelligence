@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 WORKDIR /src
 RUN git clone https://github.com/dkaraush/tinyasr.git .
 RUN git checkout c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
-    && sed -i 's/crate-type = ["rlib", "staticlib"]/crate-type = ["rlib", "staticlib", "cdylib"]/' Cargo.toml \
+    && sed -i 's/"staticlib"/"staticlib", "cdylib"/' Cargo.toml \
     && cargo build --release --features c-api
 
 FROM python:3.11-slim
