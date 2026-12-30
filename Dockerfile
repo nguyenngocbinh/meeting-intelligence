@@ -1,4 +1,4 @@
-FROM rust:1.85-slim AS tinyasr-build
+FROM rust:1.89-slim AS tinyasr-build
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates build-essential && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 RUN git clone --filter=blob:none --no-checkout https://github.com/dkaraush/tinyasr.git . \
