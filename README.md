@@ -12,8 +12,11 @@ On-premise meeting transcription and minutes for Microsoft Teams. Initial projec
 1. Copy `.env.example` to `.env`.
 2. `python -m venv .venv` and activate it.
 3. `pip install -e '.[dev]'`
-4. `uvicorn app.main:app --reload`
-5. Open `/docs`.
+4. `alembic upgrade head`
+5. `uvicorn app.main:app --reload`
+6. Open `/docs`.
+
+To enable local Vietnamese transcription, run `scripts/setup_tinyasr.ps1` on Windows or `bash scripts/setup_tinyasr.sh` on Linux, then set `ASR_BACKEND=tinyasr` and the three native/model paths in `.env`.
 
 Use SQLite for local smoke tests; use SQL Server 2022 for shared deployment. See `docs/` for architecture, Teams prerequisites, TinyASR integration and security.
 
