@@ -6,7 +6,6 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/dkaraush/tinya
     && git sparse-checkout set src include \
     && git fetch origin c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
     && git checkout --detach c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
-    && 
     && sed -i 's/"staticlib"/"staticlib", "cdylib"/' Cargo.toml \
     && cargo build --release --features c-api
 
