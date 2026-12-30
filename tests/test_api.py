@@ -16,7 +16,7 @@ def test_missing_meeting(client):
     assert client.get("/api/v1/meetings/not-found").status_code == 404
 
 
-def test_upload_recording_creates_job(client):
+def test_upload_recording_stores_checksum(client):
     created = client.post("/api/v1/meetings", json={"subject": "Upload test"})
     meeting_id = created.json()["id"]
     response = client.post(
@@ -24,10 +24,9 @@ def test_upload_recording_creates_job(client):
         files={"file": ("meeting.wav", b"RIFF-test-data", "audio/wav")},
     )
     assert response.status_code == 202
-    assert response.json()["status"] == "QUEUED"
+    assert response.json()["status"] == "RECORDING_AVAILABLE"
+    assert response.json()["recording_id"]
     assert response.json()["sha256"]
-    job_id = response.json()["job_id"]
-    assert client.get(f"/api/v1/meetings/jobs/{job_id}").status_code == 200
 
 
 def test_upload_rejects_unknown_extension(client):
