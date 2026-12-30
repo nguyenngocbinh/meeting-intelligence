@@ -1,4 +1,5 @@
 import httpx
+import json
 import pytest
 
 from app.config import Settings
@@ -41,7 +42,7 @@ def test_ollama_analysis_discards_invalid_source_ids(monkeypatch):
         assert json["model"] == "qwen3.5:4b"
         return httpx.Response(
             200,
-            json={"message": {"content": __import__("json").dumps(payload, ensure_ascii=False)}},
+            json={"message": {"content": json.dumps(payload, ensure_ascii=False)}},
             request=httpx.Request("POST", url),
         )
 
