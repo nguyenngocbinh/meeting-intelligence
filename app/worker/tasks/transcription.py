@@ -22,7 +22,6 @@ from app.worker.celery_app import celery_app
 def transcribe_recording(self, job_id: str, recording_id: str) -> dict:
     """Run one recording through FFmpeg and the configured local ASR engine."""
     db = SessionLocal()
-    normalized_path: Path | None = None
     try:
         job = db.get(ProcessingJob, job_id)
         recording = db.get(Recording, recording_id)
@@ -88,7 +87,6 @@ def transcribe_recording(self, job_id: str, recording_id: str) -> dict:
         job = db.get(ProcessingJob, job_id)
         if job is not None:
             job.status = JobStatus.FAILED
-            # Avoid storing local paths, credentials or full exception tracebacks.
             job.error_message = f"{type(exc).__name__}: {str(exc)[:500]}"
             meeting = db.get(Meeting, job.meeting_id)
             if meeting is not None:
