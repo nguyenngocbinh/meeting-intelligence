@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.database import SessionLocal
 from app.models import (
@@ -99,10 +99,15 @@ def analyze_meeting(self, job_id: str, transcript_id: str) -> dict:
             )
 
         content = result.model_dump(mode="json")
+        latest_version = db.scalar(
+            select(func.max(MeetingMinutes.version)).where(
+                MeetingMinutes.meeting_id == meeting.id
+            )
+        ) or 0
         db.add(
             MeetingMinutes(
                 meeting_id=meeting.id,
-                version=1,
+                version=latest_version + 1,
                 status="DRAFT",
                 content_json=json.dumps(content, ensure_ascii=False),
             )
