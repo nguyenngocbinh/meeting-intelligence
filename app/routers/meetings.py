@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -5,7 +6,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import JobStatus, Meeting, MeetingStatus, ProcessingJob, Recording, Transcript
+from app.models import (
+    ActionItem,
+    Decision,
+    JobStatus,
+    Meeting,
+    MeetingMinutes,
+    MeetingStatus,
+    ProcessingJob,
+    Recording,
+    Transcript,
+)
 from app.schemas import JobRead, MeetingCreate, MeetingRead, TranscriptRead
 from app.services.storage import save_upload
 from app.worker.tasks.analysis import analyze_meeting
@@ -153,6 +164,63 @@ def request_analysis(meeting_id: str, db: Session = Depends(get_db)):
         db.commit()
         raise HTTPException(503, "Background worker queue is unavailable") from exc
     return {"job_id": job.id, "status": job.status.value}
+
+@router.get("/{meeting_id}/minutes")
+def get_minutes(meeting_id: str, db: Session = Depends(get_db)):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(404, "Meeting not found")
+    row = db.scalar(
+        select(MeetingMinutes)
+        .where(MeetingMinutes.meeting_id == meeting_id)
+        .order_by(MeetingMinutes.version.desc())
+    )
+    if row is None:
+        raise HTTPException(404, "Minutes have not been generated")
+    return {
+        "id": row.id,
+        "version": row.version,
+        "status": row.status,
+        "content": json.loads(row.content_json),
+    }
+
+
+@router.get("/{meeting_id}/decisions")
+def get_decisions(meeting_id: str, db: Session = Depends(get_db)):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(404, "Meeting not found")
+    rows = db.scalars(
+        select(Decision).where(Decision.meeting_id == meeting_id)
+    )
+    return [
+        {
+            "id": row.id,
+            "description": row.description,
+            "source_segment_id": row.source_segment_id,
+            "confidence": row.confidence,
+        }
+        for row in rows
+    ]
+
+
+@router.get("/{meeting_id}/action-items")
+def get_action_items(meeting_id: str, db: Session = Depends(get_db)):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(404, "Meeting not found")
+    rows = db.scalars(
+        select(ActionItem).where(ActionItem.meeting_id == meeting_id)
+    )
+    return [
+        {
+            "id": row.id,
+            "task": row.task,
+            "owner_name": row.owner_name,
+            "deadline": row.deadline,
+            "status": row.status,
+            "source_segment_id": row.source_segment_id,
+        }
+        for row in rows
+    ]
+
 
 @router.get("/{meeting_id}/transcript", response_model=list[TranscriptRead])
 def get_transcripts(meeting_id: str, db: Session = Depends(get_db)):
