@@ -1,8 +1,12 @@
 FROM rust:1.85-slim AS tinyasr-build
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates build-essential && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-RUN git clone https://github.com/dkaraush/tinyasr.git .
-RUN git checkout c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
+RUN git clone --filter=blob:none --no-checkout https://github.com/dkaraush/tinyasr.git . \
+    && git sparse-checkout init --cone \
+    && git sparse-checkout set src include \
+    && git fetch origin c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
+    && git checkout --detach c2e03f26442ab2e4b9e14c3919a85eede2f86d84 \
+    && 
     && sed -i 's/"staticlib"/"staticlib", "cdylib"/' Cargo.toml \
     && cargo build --release --features c-api
 
