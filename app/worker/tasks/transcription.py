@@ -53,7 +53,12 @@ def transcribe_recording(self, job_id: str, recording_id: str) -> dict:
         meeting.status = MeetingStatus.STT_PROCESSING
         db.commit()
         engine = get_asr_engine()
-        segments = engine.transcribe(normalized_path, settings.tinyasr_language)
+        try:
+            segments = engine.transcribe(normalized_path, settings.tinyasr_language)
+        finally:
+            close = getattr(engine, "close", None)
+            if callable(close):
+                close()
 
         transcript = Transcript(
             meeting_id=meeting.id,
