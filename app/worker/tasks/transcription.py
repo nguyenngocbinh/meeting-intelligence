@@ -16,7 +16,7 @@ from app.services.audio import normalize_audio
 from app.worker.celery_app import celery_app
 
 
-@celery_app.task(bind=True, name="meeting.transcribe", max_retries=2)
+@celery_app.task(bind=True, name="meeting.transcribe")
 def transcribe_recording(self, job_id: str, recording_id: str) -> dict:
     """Run one recording through FFmpeg and the configured local ASR engine."""
     db = SessionLocal()
