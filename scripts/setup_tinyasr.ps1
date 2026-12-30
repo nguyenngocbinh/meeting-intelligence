@@ -7,7 +7,7 @@ $TinyAsrCommit = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
 $Upstream = "https://github.com/dkaraush/tinyasr.git"
 
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-    throw "Rust/Cargo is required. Install rustup and the Visual Studio C++ Build Tools first."
+    throw "Rust/Cargo 1.89+ is required. Install rustup and the Visual Studio C++ Build Tools first."
 }
 if (-not (Test-Path (Join-Path $BuildRoot ".git"))) {
     New-Item -ItemType Directory -Force -Path (Split-Path $BuildRoot) | Out-Null
