@@ -1,5 +1,5 @@
 import httpx
-import json
+import json as jsonlib
 import pytest
 
 from app.config import Settings
@@ -37,12 +37,12 @@ def test_ollama_analysis_discards_invalid_source_ids(monkeypatch):
         "open_questions": [],
     }
 
-    def fake_post(url, json_body, timeout):
+    def fake_post(url, json, timeout):
         assert url == "http://ollama.local/api/chat"
-        assert json_body["model"] == "qwen3.5:4b"
+        assert json["model"] == "qwen3.5:4b"
         return httpx.Response(
             200,
-            json={"message": {"content": json.dumps(payload, ensure_ascii=False)}},
+            json={"message": {"content": jsonlib.dumps(payload, ensure_ascii=False)}},
             request=httpx.Request("POST", url),
         )
 
