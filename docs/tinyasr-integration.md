@@ -6,6 +6,8 @@ This project integrates the C API from [dkaraush/tinyasr](https://github.com/dka
 
 The upstream Cargo manifest produces an `.rlib` and static library by default. The setup scripts add `cdylib` to the local checkout so Python `ctypes` can load a shared library/DLL. They do not change or vendor upstream source into this repository.
 
+Rust 1.89 or newer is required because the upstream runtime uses AVX-512 target features stabilized in that release. The native build scripts compile the pinned upstream revision locally.
+
 Run on Windows PowerShell:
 
 ```powershell
