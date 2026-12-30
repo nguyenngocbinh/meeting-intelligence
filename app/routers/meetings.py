@@ -8,6 +8,7 @@ from app.database import get_db
 from app.models import JobStatus, Meeting, MeetingStatus, ProcessingJob, Recording, Transcript
 from app.schemas import JobRead, MeetingCreate, MeetingRead, TranscriptRead
 from app.services.storage import save_upload
+from app.worker.tasks.analysis import analyze_meeting
 from app.worker.tasks.transcription import transcribe_recording
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
@@ -115,6 +116,43 @@ def request_transcription(meeting_id: str, db: Session = Depends(get_db)):
         raise HTTPException(503, "Background worker queue is unavailable") from exc
     return {"job_id": job.id, "status": job.status.value}
 
+
+
+@router.post("/{meeting_id}/analyze", status_code=status.HTTP_202_ACCEPTED)
+def request_analysis(meeting_id: str, db: Session = Depends(get_db)):
+    meeting = db.get(Meeting, meeting_id)
+    if not meeting:
+        raise HTTPException(404, "Meeting not found")
+    transcript = db.scalar(
+        select(Transcript)
+        .where(Transcript.meeting_id == meeting_id)
+        .order_by(Transcript.created_at.desc())
+    )
+    if transcript is None:
+        raise HTTPException(409, "Transcribe a recording before requesting analysis")
+
+    active_job = db.scalar(
+        select(ProcessingJob).where(
+            ProcessingJob.meeting_id == meeting_id,
+            ProcessingJob.job_type == "ANALYZE",
+            ProcessingJob.status.in_([JobStatus.QUEUED, JobStatus.RUNNING]),
+        )
+    )
+    if active_job is not None:
+        return {"job_id": active_job.id, "status": active_job.status.value}
+
+    job = ProcessingJob(meeting_id=meeting_id, job_type="ANALYZE", status=JobStatus.QUEUED)
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    try:
+        analyze_meeting.delay(job.id, transcript.id)
+    except Exception as exc:
+        job.status = JobStatus.FAILED
+        job.error_message = f"QueueUnavailable: {type(exc).__name__}"
+        db.commit()
+        raise HTTPException(503, "Background worker queue is unavailable") from exc
+    return {"job_id": job.id, "status": job.status.value}
 
 @router.get("/{meeting_id}/transcript", response_model=list[TranscriptRead])
 def get_transcripts(meeting_id: str, db: Session = Depends(get_db)):
