@@ -31,7 +31,9 @@ class FakeLibrary:
             )
         )
         self.tinyasr_file_finish = FakeFunction(lambda *args: None)
-        self.tinyasr_file_next = FakeFunction(lambda *args: self.next_values.pop(0))
+        self.tinyasr_file_next = FakeFunction(
+            lambda *args: self.next_values.pop(0) if self.next_values else None
+        )
         self.tinyasr_file_free = FakeFunction(lambda *args: None)
         self.tinyasr_free = FakeFunction(lambda *args: None)
 
