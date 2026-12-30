@@ -9,7 +9,7 @@ RUN git clone --filter=blob:none --no-checkout https://github.com/dkaraush/tinya
     && sed -i 's/"staticlib"/"staticlib", "cdylib"/' Cargo.toml \
     && cargo build --release --features c-api
 
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl gnupg apt-transport-https ffmpeg unixodbc unixodbc-dev libgomp1 \
