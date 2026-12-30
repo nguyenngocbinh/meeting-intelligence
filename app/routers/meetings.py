@@ -87,16 +87,13 @@ async def upload_recording(
         size_bytes=size,
         sha256=digest,
     )
-    job = ProcessingJob(meeting_id=meeting_id, job_type="TRANSCRIBE", status=JobStatus.QUEUED)
     meeting.status = MeetingStatus.RECORDING_AVAILABLE
-    db.add_all([row, job])
+    db.add(row)
     db.commit()
     db.refresh(row)
-    db.refresh(job)
     return {
         "recording_id": row.id,
-        "job_id": job.id,
-        "status": job.status.value,
+        "status": meeting.status.value,
         "sha256": digest,
     }
 
