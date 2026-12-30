@@ -37,9 +37,9 @@ def test_ollama_analysis_discards_invalid_source_ids(monkeypatch):
         "open_questions": [],
     }
 
-    def fake_post(url, json, timeout):
+    def fake_post(url, json_body, timeout):
         assert url == "http://ollama.local/api/chat"
-        assert json["model"] == "qwen3.5:4b"
+        assert json_body["model"] == "qwen3.5:4b"
         return httpx.Response(
             200,
             json={"message": {"content": json.dumps(payload, ensure_ascii=False)}},
