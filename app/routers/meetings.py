@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,6 +8,7 @@ from app.database import get_db
 from app.models import JobStatus, Meeting, MeetingStatus, ProcessingJob, Recording, Transcript
 from app.schemas import JobRead, MeetingCreate, MeetingRead, TranscriptRead
 from app.services.storage import save_upload
+from app.worker.tasks.transcription import transcribe_recording
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
 
@@ -79,12 +81,18 @@ async def upload_recording(
     db.commit()
     db.refresh(row)
     db.refresh(job)
-    return {"recording_id": row.id, "job_id": job.id, "status": "QUEUED", "sha256": digest}
+    return {
+        "recording_id": row.id,
+        "job_id": job.id,
+        "status": job.status.value,
+        "sha256": digest,
+    }
 
 
 @router.post("/{meeting_id}/transcribe", status_code=status.HTTP_202_ACCEPTED)
 def request_transcription(meeting_id: str, db: Session = Depends(get_db)):
-    if not db.get(Meeting, meeting_id):
+    meeting = db.get(Meeting, meeting_id)
+    if not meeting:
         raise HTTPException(404, "Meeting not found")
     recording = db.scalar(
         select(Recording)
@@ -93,11 +101,19 @@ def request_transcription(meeting_id: str, db: Session = Depends(get_db)):
     )
     if not recording:
         raise HTTPException(409, "Upload a recording first")
+
     job = ProcessingJob(meeting_id=meeting_id, job_type="TRANSCRIBE", status=JobStatus.QUEUED)
     db.add(job)
     db.commit()
     db.refresh(job)
-    return {"job_id": job.id, "status": "QUEUED"}
+    try:
+        transcribe_recording.delay(job.id, recording.id)
+    except Exception as exc:
+        job.status = JobStatus.FAILED
+        job.error_message = f"QueueUnavailable: {type(exc).__name__}"
+        db.commit()
+        raise HTTPException(503, "Background worker queue is unavailable") from exc
+    return {"job_id": job.id, "status": job.status.value}
 
 
 @router.get("/{meeting_id}/transcript", response_model=list[TranscriptRead])
