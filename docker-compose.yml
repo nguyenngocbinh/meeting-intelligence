@@ -1,17 +1,36 @@
 services:
+  migrate:
+    build: .
+    command: alembic upgrade head
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    restart: "no"
   api:
     build: .
     env_file: .env
     ports: ["127.0.0.1:8000:8000"]
-    volumes: ["./data:/app/data", "./models:/app/models:ro"]
-    depends_on: [redis]
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
     restart: unless-stopped
   worker:
     build: .
     command: celery -A app.worker.celery_app:celery_app worker --loglevel=INFO
     env_file: .env
-    volumes: ["./data:/app/data", "./models:/app/models:ro"]
-    depends_on: [redis]
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
     restart: unless-stopped
   redis:
     image: redis:7-alpine
