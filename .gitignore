@@ -16,3 +16,6 @@ artifacts/
 dist/
 build/
 *.egg-info/
+
+.build/
+models/
