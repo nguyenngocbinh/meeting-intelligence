@@ -1,0 +1,6 @@
+from fastapi import APIRouter
+router=APIRouter(tags=['health'])
+@router.get('/health/live')
+def live(): return {'status':'alive'}
+@router.get('/health/ready')
+def ready(): return {'status':'ready'}
