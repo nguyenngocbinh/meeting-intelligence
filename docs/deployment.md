@@ -31,8 +31,9 @@ Install Microsoft ODBC Driver 18 on Windows hosts. The Docker image installs the
 
 1. Set `DATABASE_URL` to the SQL Server URL in `.env`.
 2. Set the internal Ollama URL and model name.
-3. Build or provision the TinyASR Vietnamese model files in `./models`.
-4. Run:
+3. Build or provision the uncompressed TinyASR Vietnamese files `./models/vi.tzf` and `./models/silero_vad.onnx`.
+4. In `.env`, configure `ASR_BACKEND=tinyasr`, `TINYASR_LIBRARY_PATH=/usr/local/lib/libtinyasr.so`, `TINYASR_MODEL_PATH=/app/models/vi.tzf` and `TINYASR_VAD_PATH=/app/models/silero_vad.onnx`.
+5. Run:
 
 ```bash
 docker compose build
@@ -41,7 +42,7 @@ docker compose ps
 docker compose logs -f api worker migrate
 ```
 
-The one-shot `migrate` service runs Alembic before the API and worker start. API port 8000 binds to loopback; put an approved TLS reverse proxy in front of it rather than exposing the container port directly.
+The one-shot `migrate` service runs Alembic before the API and worker start. The Docker image compiles the pinned TinyASR shared library; the model files remain mounted from the host and are not copied into the image. API port 8000 binds to loopback; put an approved TLS reverse proxy in front of it rather than exposing the container port directly.
 
 The image build downloads the pinned TinyASR source and requires network access to GitHub, Rust crates/build tooling and package repositories. For a restricted bank network, build the image in an approved connected build environment, scan it, then transfer the signed image through the organization's software delivery process.
 
