@@ -7,7 +7,8 @@ MODELS="$ROOT/models"
 COMMIT="c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
 UPSTREAM="https://github.com/dkaraush/tinyasr.git"
 
-command -v cargo >/dev/null || { echo "Install Rust/Cargo first." >&2; exit 1; }
+command -v cargo >/dev/null || { echo "Install Rust/Cargo 1.89+ first." >&2; exit 1; }
+rustc --version
 if [[ ! -d "$BUILD/.git" ]]; then
   mkdir -p "$(dirname "$BUILD")"
   git clone --filter=blob:none --no-checkout "$UPSTREAM" "$BUILD"
