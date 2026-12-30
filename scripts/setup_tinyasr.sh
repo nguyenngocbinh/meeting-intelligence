@@ -10,8 +10,10 @@ UPSTREAM="https://github.com/dkaraush/tinyasr.git"
 command -v cargo >/dev/null || { echo "Install Rust/Cargo first." >&2; exit 1; }
 if [[ ! -d "$BUILD/.git" ]]; then
   mkdir -p "$(dirname "$BUILD")"
-  git clone "$UPSTREAM" "$BUILD"
+  git clone --filter=blob:none --no-checkout "$UPSTREAM" "$BUILD"
 fi
+git -C "$BUILD" sparse-checkout init --cone
+git -C "$BUILD" sparse-checkout set src include
 git -C "$BUILD" fetch origin "$COMMIT"
 git -C "$BUILD" checkout --detach "$COMMIT"
 python3 - "$BUILD/Cargo.toml" <<'PY'
