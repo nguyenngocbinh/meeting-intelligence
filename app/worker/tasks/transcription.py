@@ -1,7 +1,5 @@
 from pathlib import Path
 
-from sqlalchemy import select
-
 from app.config import get_settings
 from app.database import SessionLocal
 from app.models import (
