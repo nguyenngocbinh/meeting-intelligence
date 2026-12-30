@@ -11,10 +11,12 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
 }
 if (-not (Test-Path (Join-Path $BuildRoot ".git"))) {
     New-Item -ItemType Directory -Force -Path (Split-Path $BuildRoot) | Out-Null
-    git clone $Upstream $BuildRoot
+    git clone --filter=blob:none --no-checkout $Upstream $BuildRoot
 }
 Push-Location $BuildRoot
 try {
+    git sparse-checkout init --cone
+    git sparse-checkout set src include
     git fetch origin $TinyAsrCommit
     git checkout --detach $TinyAsrCommit
     $CargoPath = Join-Path $BuildRoot "Cargo.toml"
