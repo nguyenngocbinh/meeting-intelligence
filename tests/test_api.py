@@ -1,7 +1,36 @@
 def test_health(client):
-    assert client.get('/health/live').json()=={'status':'alive'}
+    assert client.get("/health/live").json() == {"status": "alive"}
+
+
 def test_meeting_create_and_read(client):
-    r=client.post('/api/v1/meetings',json={'subject':'PD model review'}); assert r.status_code==201
-    mid=r.json()['id']; assert client.get(f'/api/v1/meetings/{mid}').json()['subject']=='PD model review'
+    response = client.post("/api/v1/meetings", json={"subject": "PD model review"})
+    assert response.status_code == 201
+    meeting_id = response.json()["id"]
+    assert client.get(f"/api/v1/meetings/{meeting_id}").json()["subject"] == "PD model review"
+
+
 def test_missing_meeting(client):
-    assert client.get('/api/v1/meetings/not-found').status_code==404
+    assert client.get("/api/v1/meetings/not-found").status_code == 404
+
+
+def test_upload_recording_creates_job(client):
+    created = client.post("/api/v1/meetings", json={"subject": "Upload test"})
+    meeting_id = created.json()["id"]
+    response = client.post(
+        f"/api/v1/meetings/{meeting_id}/recordings",
+        files={"file": ("meeting.wav", b"RIFF-test-data", "audio/wav")},
+    )
+    assert response.status_code == 202
+    assert response.json()["status"] == "QUEUED"
+    assert response.json()["sha256"]
+    job_id = response.json()["job_id"]
+    assert client.get(f"/api/v1/meetings/jobs/{job_id}").status_code == 200
+
+
+def test_upload_rejects_unknown_extension(client):
+    created = client.post("/api/v1/meetings", json={"subject": "Upload test"})
+    response = client.post(
+        f"/api/v1/meetings/{created.json()['id']}/recordings",
+        files={"file": ("payload.exe", b"not-audio", "application/octet-stream")},
+    )
+    assert response.status_code == 400
