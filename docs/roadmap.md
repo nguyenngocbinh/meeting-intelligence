@@ -1,22 +1,22 @@
 # Roadmap
 
-## M1 Foundation
-- [x] API scaffold, ORM entities, upload/checksum, FFmpeg helper.
+## M1 — Foundation
+- [x] API scaffold, ORM entities, recording upload/checksum, FFmpeg helper.
 - [ ] Alembic migrations and SQL Server validation.
 - [ ] TinyASR native C API adapter.
-- [ ] Background worker lifecycle and transcript persistence.
+- [ ] Durable background worker and transcript persistence.
 - [ ] Transcript review UI.
 
-## M2 Teams and intelligence
-- [ ] Entra app and tenant approval.
+## M2 — Teams and intelligence
+- [ ] Entra application and tenant policy approval.
 - [ ] Graph polling and recording/VTT download.
-- [ ] VTT speaker parser.
-- [ ] Ollama structured extraction with source validation.
+- [ ] VTT speaker mapping.
+- [ ] Ollama structured extraction with source-segment validation.
 - [ ] Editable minutes, DOCX/PDF and approval history.
 
-## M3 Realtime and hardening
-- [ ] Live workspace and evaluate Teams media bot prerequisites.
+## M3 — Realtime and hardening
+- [ ] Live workspace; separately evaluate Teams media bot prerequisites.
 - [ ] SSO/RBAC, audit, retention and encryption.
-- [ ] Monitoring, load test, backup/restore and runbook.
+- [ ] Monitoring, load testing, backup/restore and runbook.
 
-Measure WER/CER, diarization and action extraction quality on an approved internal Vietnamese meeting dataset.
+Measure WER/CER, speaker attribution and action-item precision/recall on an approved internal Vietnamese meeting test set.
